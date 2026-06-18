@@ -1,16 +1,54 @@
-# React + Vite
+# Фитнес с Катей Усмановой — рекреация лендинга
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Тестовое задание: воссоздать несколько экранов лендинга
+[usmanovafit.gymteam.ru](https://usmanovafit.gymteam.ru/mainpage) — чисто, адаптивно,
+с рабочими кнопками и формой.
 
-Currently, two official plugins are available:
+**Демо:** https://bestbuilderai.github.io/test_dan/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что внутри
 
-## React Compiler
+Воссозданы 3 ключевых экрана:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Hero** — оффер, призыв к действию, фото и счётчик учениц.
+2. **О тренере + программы** — достижения и витрина программ тренировок.
+3. **CTA с формой** — подбор программы с валидацией и состоянием успеха.
 
-## Expanding the ESLint configuration
+## Ключевые решения
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Раздельные верстки для десктопа и мобайла** (как на оригинале): на десктопе —
+  широкий двухколоночный hero и сетка программ из 4 карточек; на мобайле — вертикальный
+  поток и горизонтально пролистываемая лента карточек. Брейкпоинт — 1024px.
+- **Реально работающая форма**: маска телефона `+7 (___) ___-__-__`, валидация имени,
+  телефона и цели, экран успеха с подстановкой данных.
+- **Доступность**: закрытие модалки по `Esc`, перевод и возврат фокуса, `aria`-атрибуты,
+  учёт `prefers-reduced-motion`.
+- **Производительность**: изображения в `webp` (≈950 КБ → ≈110 КБ), ленивая загрузка.
+- **OG-превью**: при репосте ссылки показывается брендовая карточка (`public/og-image.png`).
+- **Живой счётчик** «тренируются прямо сейчас» для динамики.
+
+## Стек
+
+React 19 + Vite. Стили — обычный CSS (без UI-китов), кастомные свойства для темы.
+Деплой — GitHub Pages.
+
+## Запуск
+
+```bash
+npm install
+npm run dev      # дев-сервер
+npm run build    # прод-сборка в dist/
+npm run preview  # предпросмотр прод-сборки
+```
+
+## Структура
+
+```
+src/
+  App.jsx     — разметка и логика всех экранов
+  App.css     — стили (mobile-first + десктопные media-queries)
+  index.css   — базовые стили и сброс
+  assets/     — изображения (webp)
+public/
+  og-image.png, favicon.svg
+```

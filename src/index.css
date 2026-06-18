@@ -8,6 +8,12 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: 'Manrope', system-ui, -apple-system, sans-serif;
@@ -20,6 +26,7 @@ body {
 #root {
   min-height: 100svh;
 }
+
 
 button,
 input,

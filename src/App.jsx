@@ -1,5 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import heroKatya from './assets/hero-katya.webp'
+import progMethod from './assets/prog-method.webp'
+import progSlim from './assets/prog-slim.webp'
+import progBooty1 from './assets/prog-booty1.webp'
+import progFlat from './assets/prog-flat.webp'
 
 const PROGRAMS = [
   {
@@ -7,6 +12,7 @@ const PROGRAMS = [
     badge: 'ФЛАГМАН',
     type: 'Метод Усмановой',
     title: 'Метод Усмановой',
+    image: progMethod,
     description:
       'Освоите технику и втянетесь в регулярные тренировки — без травм и через силу. Первая программа, с которой начинают все ученицы Кати.',
     accent: '#e85d8a',
@@ -16,6 +22,7 @@ const PROGRAMS = [
     badge: 'Марафон',
     type: 'Стройности',
     title: 'Марафон Стройности',
+    image: progSlim,
     description:
       'Первый видимый результат за 21 день — уходит первый жир, появляется тонус и лёгкость. Для тех, кто стартует с нуля.',
     accent: '#f4a261',
@@ -25,6 +32,7 @@ const PROGRAMS = [
     badge: 'Марафон',
     type: 'Упругая попа 1.0',
     title: 'Упругая попа 1.0',
+    image: progBooty1,
     description:
       'Первый объём и подтянутость ягодиц — с собственным весом. Для тех, кто впервые целенаправленно работает над попой.',
     accent: '#e76f8a',
@@ -34,6 +42,7 @@ const PROGRAMS = [
     badge: 'Марафон',
     type: 'Плоский живот',
     title: 'Плоский живот',
+    image: progFlat,
     description:
       'Убрать вываливающийся живот, который не уходит даже после похудения. Тренировки на глубокие мышцы пресса.',
     accent: '#d45d79',
@@ -48,13 +57,58 @@ const ACHIEVEMENTS = [
   'Чемпионка России и мира по жиму лёжа',
 ]
 
+function formatPhone(raw) {
+  let digits = raw.replace(/\D/g, '')
+  if (digits.startsWith('8')) digits = '7' + digits.slice(1)
+  if (!digits.startsWith('7')) digits = '7' + digits
+  digits = digits.slice(0, 11)
+
+  const rest = digits.slice(1)
+  let out = '+7'
+  if (rest.length > 0) out += ' (' + rest.slice(0, 3)
+  if (rest.length >= 3) out += ') ' + rest.slice(3, 6)
+  if (rest.length >= 6) out += '-' + rest.slice(6, 8)
+  if (rest.length >= 8) out += '-' + rest.slice(8, 10)
+  return out
+}
+
 function App() {
   const programsRef = useRef(null)
   const formRef = useRef(null)
+  const modalCloseRef = useRef(null)
+  const lastFocusedRef = useRef(null)
   const [activeProgram, setActiveProgram] = useState(null)
   const [formData, setFormData] = useState({ name: '', phone: '', goal: '' })
   const [formStatus, setFormStatus] = useState('idle')
   const [formMessage, setFormMessage] = useState('')
+  const [liveCount, setLiveCount] = useState(3696)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setLiveCount((prev) => {
+        const delta = Math.floor(Math.random() * 11) - 4
+        return Math.min(4200, Math.max(3500, prev + delta))
+      })
+    }, 2500)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    if (!activeProgram) return undefined
+    lastFocusedRef.current = document.activeElement
+    modalCloseRef.current?.focus()
+    document.body.style.overflow = 'hidden'
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveProgram(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = ''
+      lastFocusedRef.current?.focus?.()
+    }
+  }, [activeProgram])
 
   const scrollTo = (ref) => {
     ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -66,7 +120,8 @@ function App() {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    const nextValue = name === 'phone' ? formatPhone(value) : value
+    setFormData((prev) => ({ ...prev, [name]: nextValue }))
     if (formStatus === 'error') setFormStatus('idle')
   }
 
@@ -107,6 +162,7 @@ function App() {
       {/* Screen 1: Hero */}
       <section className="hero" aria-label="Главный экран">
         <div className="hero__bg" aria-hidden="true" />
+        <div className="hero__inner">
         <div className="hero__content">
           <p className="hero__eyebrow">Фитнес с Катей Усмановой</p>
           <h1 className="hero__title">
@@ -130,14 +186,19 @@ function App() {
             Выбрать программу
           </button>
         </div>
-        <div className="hero__visual" aria-hidden="true">
+        <div className="hero__visual">
           <div className="hero__photo">
-            <div className="hero__photo-inner" />
+            <img
+              className="hero__photo-img"
+              src={heroKatya}
+              alt="Катя Усманова"
+            />
           </div>
           <div className="hero__badge">
             <span className="hero__badge-num">580 000+</span>
             <span className="hero__badge-text">учениц</span>
           </div>
+        </div>
         </div>
       </section>
 
@@ -161,7 +222,16 @@ function App() {
         </div>
       </section>
 
+      <section className="live" aria-label="Активность прямо сейчас">
+        <div className="live__inner">
+          <span className="live__dot" aria-hidden="true" />
+          <span className="live__text">Тренируются прямо сейчас</span>
+          <span className="live__count">{liveCount.toLocaleString('ru-RU')}</span>
+        </div>
+      </section>
+
       <section className="programs" ref={programsRef} aria-label="Программы тренировок">
+        <div className="programs__inner">
         <div className="programs__header">
           <h2 className="section-title section-title--left">Тренировки дома</h2>
           <p className="programs__hint">Листайте вправо →</p>
@@ -174,6 +244,9 @@ function App() {
               role="listitem"
               style={{ '--card-accent': program.accent }}
             >
+              <div className="program-card__media">
+                <img src={program.image} alt={program.title} loading="lazy" />
+              </div>
               <div className="program-card__top">
                 <span className="program-card__badge">{program.badge}</span>
                 <span className="program-card__type">{program.type}</span>
@@ -194,6 +267,7 @@ function App() {
               </button>
             </article>
           ))}
+        </div>
         </div>
       </section>
 
@@ -236,6 +310,8 @@ function App() {
                 <input
                   type="tel"
                   name="phone"
+                  inputMode="tel"
+                  maxLength={18}
                   value={formData.phone}
                   onChange={handleFormChange}
                   placeholder="+7 (___) ___-__-__"
@@ -279,7 +355,9 @@ function App() {
 
       <footer className="footer">
         <p>© ООО «Онлайн Фитнес», 2020 — 2026</p>
-        <p className="footer__note">Рекреация лендинга для vibe-теста</p>
+        <p className="footer__note">
+          Тренировки и питание с Катей Усмановой · help@usmanovasport.ru
+        </p>
       </footer>
 
       {activeProgram && (
@@ -295,10 +373,14 @@ function App() {
               type="button"
               className="modal__close"
               aria-label="Закрыть"
+              ref={modalCloseRef}
               onClick={() => setActiveProgram(null)}
             >
               ×
             </button>
+            <div className="modal__media">
+              <img src={activeProgram.image} alt={activeProgram.title} />
+            </div>
             <span className="program-card__badge">{activeProgram.badge}</span>
             <h3 id="modal-title" className="modal__title">
               {activeProgram.title}
